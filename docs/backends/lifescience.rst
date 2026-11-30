@@ -58,6 +58,9 @@ identifier as ``life_science``, so existing associations stay valid:
 1. Rename the settings from the ``SOCIAL_AUTH_LIFE_SCIENCE_EOSC_`` prefix to
    ``SOCIAL_AUTH_LIFE_SCIENCE_``, for example
    ``SOCIAL_AUTH_LIFE_SCIENCE_EOSC_KEY`` to ``SOCIAL_AUTH_LIFE_SCIENCE_KEY``.
+   The removed backend page showed ``SOCIAL_AUTH_LIFESCIENCE_EOSC_OIDC_*``
+   names, which the backend never read; working configurations use the
+   ``SOCIAL_AUTH_LIFE_SCIENCE_EOSC_`` prefix or the global settings.
    Make sure the registered client allows the redirect URI of the
    ``life_science`` backend, which contains the new backend name.
 2. Change the provider of stored associations from ``life_science_eosc`` to
@@ -71,7 +74,8 @@ With Django, for example::
 
     from social_django.models import UserSocialAuth
 
-    old = UserSocialAuth.objects.filter(provider="life_science_eosc")
+    old_provider = "life_science_eosc"  # or "elixir"
+    old = UserSocialAuth.objects.filter(provider=old_provider)
     conflicts = UserSocialAuth.objects.filter(
         provider="life_science",
         uid__in=old.values("uid"),
@@ -87,8 +91,9 @@ ELIXIR AAI was replaced by Life Science Login, which uses a different issuer.
 Register the service as a Life Science Login client and configure the new
 credentials as shown above.
 
-Only rename stored ``elixir`` associations to ``life_science``, as in the
-example above, after confirming that Life Science Login returns the same
-``sub`` value that ELIXIR AAI returned for each account. Otherwise, leave the
-old associations in place and let existing users connect their Life Science
-account while logged in to their local account, or use account recovery.
+Only rename stored ``elixir`` associations to ``life_science``, using the
+example above with ``old_provider = "elixir"``, after confirming that Life
+Science Login returns the same ``sub`` value that ELIXIR AAI returned for each
+account. Otherwise, leave the old associations in place and let existing users
+connect their Life Science account while logged in to their local account, or
+use account recovery.
