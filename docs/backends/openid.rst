@@ -36,6 +36,13 @@ the first transaction; the earlier callback is rejected. Unsolicited assertions
 are rejected, including for anonymous users. Always use the normal backend
 initiation path.
 
+The transaction value expires. ``SOCIAL_AUTH_STATE_LIFETIME`` sets the maximum
+age in seconds between initiation and callback, defaulting to 1800, and a
+backend-specific ``SOCIAL_AUTH_<BACKEND_NAME>_STATE_LIFETIME`` takes
+precedence, as for :ref:`OAuth2 <oauth2-transaction-state>`. The value must be
+a positive integer. A callback that arrives later, or whose value was already
+used, is rejected and the user must restart authentication.
+
 The signed ``openid.return_to`` cannot select a session. OpenID callbacks use
 the browser's current session and reject the former session identifier in the
 return URL or callback. Missing or mismatched state requires the user to
@@ -86,6 +93,8 @@ without fixed-provider binding should review associations created or migrated
 from unexpected identity URLs, especially Ubuntu, openSUSE, and Yandex rows
 migrated from nickname or email identifiers. Confirm ownership through recovery
 or authenticated relinking; those records cannot be repaired automatically.
+OpenID logins started before upgrading to callback expiry carry no issue time
+and must also restart.
 
 Setting ``SOCIAL_AUTH_ALLOW_UNVERIFIED_LEGACY_UID_MIGRATION = False`` limits
 migration risk but does not replace provider binding. Disable affected backends
