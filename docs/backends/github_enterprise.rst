@@ -46,6 +46,12 @@ GitHub Enterprise works similar to regular GitHub, which is in turn based on Fac
       SOCIAL_AUTH_GITHUB_ENTERPRISE_SCOPE = [...]
 
 
+For :ref:`github-direct-token-login`, Core checks tokens against the client
+configured for the selected Enterprise backend. The configured API URL must
+point to the Enterprise REST API that serves the token-check endpoint. If your
+installation cannot perform that check, use the browser authorization-code
+flow.
+
 GitHub Enterprise for Organizations
 -----------------------------------
 
