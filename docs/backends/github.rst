@@ -47,6 +47,21 @@ added on ``SOCIAL_AUTH_GITHUB_SECRET``::
 
       SOCIAL_AUTH_GITHUB_SCOPE = [...]
 
+.. _github-direct-token-login:
+
+Direct-token login
+------------------
+
+When a custom integration calls ``do_auth()`` with a GitHub user access token,
+GitHub must confirm that it issued the token to the OAuth client configured for
+the selected backend. Core checks this with the backend's client ID and secret
+before fetching the user profile. This applies to GitHub OAuth Apps and GitHub
+Apps, including the organization and team backends.
+
+If your integration obtains tokens from a separate OAuth client, switch to the
+configured client or use the browser authorization-code flow. Keep the client
+secret on the server.
+
 GitHub for Organizations
 ------------------------
 
