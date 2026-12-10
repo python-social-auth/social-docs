@@ -794,8 +794,9 @@ The default Django storage transfers concrete changes from a mapped property
 to the current database row. For this transfer, custom mutable field values
 must provide independent copies and usable equality; otherwise the update
 fails with a configuration error. Standard immutable scalar values, including
-NaN, remain supported. Ordinary mapped field updates do not need this property
-transfer contract.
+NaN, and built-in containers whose members can be snapshotted safely remain
+supported. Ordinary mapped field updates do not need this property transfer
+contract.
 
 
 ORMs
