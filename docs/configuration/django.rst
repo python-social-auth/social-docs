@@ -790,6 +790,12 @@ profile must not rename that key. Custom property setters that handle provider
 fields must preserve it as well. Custom storage classes should avoid saving a stale
 whole user row when a mapped property changes another field.
 
+The default Django storage transfers concrete changes from a mapped property
+to the current database row. Custom field values on that user model must support
+copying and stable equality for this transfer; otherwise the update fails with
+a configuration error. Ordinary mapped field updates do not need this property
+transfer contract.
+
 
 ORMs
 ----
