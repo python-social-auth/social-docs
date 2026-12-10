@@ -128,13 +128,21 @@ Unlisted known providers use frozen defaults. Unknown providers remain
 unchanged. A nonempty key must fit the model's ``id_key`` field; ``None`` skips
 that provider. Invalid overrides fail before any updates.
 
-The migration executes one SQL update per provider without loading associations
-into Python. It commits each provider separately and can resume after failure
-without overwriting completed backfills. Each large update can still hold locks
-and generate substantial transaction logs; schedule it during your deployment
-maintenance window. Reversing the migration preserves identifier metadata.
+The migration compares stored provider names exactly, including on databases
+with case-insensitive collations. It reads matching row identifiers in batches
+and updates only rows whose ``id_key`` still has the expected old value. A
+custom provider whose name differs from a built-in name only in case needs its
+own historical-key override; otherwise its rows remain unlabelled. Schedule
+the migration during your deployment maintenance window. Reversing it
+preserves identifier metadata.
+
 Changing overrides after it has completed does not rerun it or rewrite populated
 keys; review incorrect historical mappings before serving authentication.
+
+Sites that already ran the earlier migration must audit case-variant custom
+providers separately. A later code upgrade cannot identify which populated
+keys were labelled incorrectly; repair them using independently verified
+historical provider identifiers.
 
 Migration ``0021_repair_twitch_id_keys`` corrects Twitch OpenID Connect rows
 labelled ``id`` by the 7.1.0 backfill. It uses frozen built-in backend class paths
@@ -744,6 +752,12 @@ account. Once linked, a later login with either provider account resolves to
 the same local user. Custom login views must also pass the authenticated user
 to the authentication flow to preserve this linking behavior.
 
+Start a new linking flow after logging in. A provider request begun while the
+browser was anonymous cannot create a new link merely because the same session
+later signs in locally. A callback for an identity already linked to that user
+can still complete. Custom storage and pipeline implementations must preserve
+the initiating-user check before creating a user or association.
+
 For local users authenticated with Django REST framework tokens, see
 :ref:`drf-account-linking` for a token-authenticated linking endpoint and
 the additional identity handling required for provider redirects.
@@ -770,6 +784,11 @@ Linking runs the normal pipeline, including user-detail updates. If a shared
 account's name should remain unchanged, protect the model field, for example
 ``SOCIAL_AUTH_PROTECTED_USER_FIELDS = ['full_name']`` for the email-only model
 above.
+
+Also protect every field used as the user model's primary key. A provider
+profile must not rename that key. Custom property setters that handle provider
+fields must preserve it as well. Custom storage classes should avoid saving a stale
+whole user row when a mapped property changes another field.
 
 
 ORMs
@@ -1234,6 +1253,14 @@ are optional browser context signals, not credentials. Missing headers do not
 remove the remaining checks. Keep these controls when overriding templates.
 Bridge target validation remains active even if general
 ``SOCIAL_AUTH_SANITIZE_REDIRECTS`` validation is disabled.
+
+``idp_launch`` does not accept a target on this Django application's origin
+that leads to either launch bridge. An allowed external frontend remains a
+separate destination even when its path resembles a local bridge route.
+After a form submission, an application redirect into ``app_launch`` carries
+the application's own decision to start that flow. Custom launch templates
+must render every hidden field supplied in ``fields`` so the signed-in check
+on the form POST can distinguish an IdP launch.
 
 IdP Launch (``idp_launch``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
