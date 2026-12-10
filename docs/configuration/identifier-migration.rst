@@ -111,6 +111,12 @@ If the migration has already labeled rows with the wrong key, audit and correct
 those rows using trusted records; changing the setting afterwards does not
 repair persisted ``id_key`` values.
 
+This includes custom Django provider names that differ from built-in names
+only in case on MySQL or MariaDB. Earlier backfills could label those rows
+with the built-in provider's key. Configure an exact
+``SOCIAL_AUTH_OLD_ID_KEYS`` entry before a fresh migration; audit an already
+migrated database using independent historical evidence before correcting it.
+
 .. _historical-identifier-audit:
 
 Historical backend audit

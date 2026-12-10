@@ -377,6 +377,11 @@ Here's a simple example of collecting additional user information::
 
 In your template, the form should POST to ``/complete/<backend>/``.
 
+In Django, a session-held partial step that submits request parameters must
+use a CSRF-protected POST. A GET with step input returns to the paused step
+without applying that input. Provider callbacks and confirmation links retain
+their protocol-specific handling.
+
 **Django example**::
 
     <form method="post" action="{% url 'social:complete' backend %}">
