@@ -791,9 +791,10 @@ fields must preserve it as well. Custom storage classes should avoid saving a st
 whole user row when a mapped property changes another field.
 
 The default Django storage transfers concrete changes from a mapped property
-to the current database row. Custom field values on that user model must support
-copying and stable equality for this transfer; otherwise the update fails with
-a configuration error. Ordinary mapped field updates do not need this property
+to the current database row. For this transfer, custom mutable field values
+must provide independent copies and usable equality; otherwise the update
+fails with a configuration error. Standard immutable scalar values, including
+NaN, remain supported. Ordinary mapped field updates do not need this property
 transfer contract.
 
 
