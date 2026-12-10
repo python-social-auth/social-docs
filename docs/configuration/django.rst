@@ -1261,6 +1261,8 @@ After a form submission, an application redirect into ``app_launch`` carries
 the application's own decision to start that flow. Custom launch templates
 must render every hidden field supplied in ``fields`` so the signed-in check
 on the form POST can distinguish an IdP launch.
+The ``idp_launch`` form marker is reserved by the bridge and is excluded from
+App Launch requests even if listed in ``SOCIAL_AUTH_APP_LAUNCH_FORWARDED_PARAMS``.
 
 IdP Launch (``idp_launch``)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
