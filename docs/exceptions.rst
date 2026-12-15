@@ -71,6 +71,12 @@ This redaction covers ordinary formatted tracebacks. Attached request and
 response objects and captured traceback local variables can still contain
 credentials; configure error trackers to scrub these separately.
 
+When the OpenID Connect UserInfo subject differs from the ID token subject,
+the backend raises ``AuthResponseError`` with ``code="invalid_claim"``,
+``stage="user_info"``, ``claim="sub"``, and
+``context["reason"]="userinfo_subject_mismatch"``. Applications can check
+this reason without logging either subject or the full context.
+
 Do not send diagnostics, raw responses, or identifying context to client URLs
 or flash messages. Do not log tokens, cookies, or full authentication assertions.
 
