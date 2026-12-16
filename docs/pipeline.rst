@@ -408,8 +408,9 @@ pipeline. If that request carried a password, for example a sign-up form that
 pauses for email validation, the password is saved with the partial.
 The library does not encrypt it; see :doc:`security`.
 
-The partial is removed when the resumed pipeline finishes or pauses again. If a
-step raises during the resume, or the flow is abandoned, the partial stays in
+The resumed partial is removed when the pipeline finishes or pauses again; if it
+pauses again, the pipeline saves a new partial for the next resume. If a step
+raises during the resume, or the flow is abandoned, the partial stays in
 storage until it is resumed again or expired partials are cleaned up; see
 :ref:`authentication-storage-cleanup`.
 
