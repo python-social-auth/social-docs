@@ -403,6 +403,17 @@ The partial token is passed via the ``partial_token`` parameter (by default).
 The library automatically picks this value from the request, but it resumes the
 process only when the token belongs to the current session.
 
+Every saved partial also holds the parameters of the request that paused the
+pipeline. If that request carried a password, for example a sign-up form that
+pauses for email validation, the password is saved with the partial.
+The library does not encrypt it; see :doc:`security`.
+
+The resumed partial is removed when the pipeline finishes or pauses again; if it
+pauses again, the pipeline saves a new partial for the next resume. If a step
+raises during the resume, or the flow is abandoned, the partial stays in
+storage until it is resumed again or expired partials are cleaned up; see
+:ref:`authentication-storage-cleanup`.
+
 Accessing Partial Data
 ~~~~~~~~~~~~~~~~~~~~~~~
 
