@@ -99,7 +99,7 @@ them only when the provider requires it.
     keys. Not sent by default.
 
 ``SOCIAL_AUTH_OIDC_TOKEN_ENDPOINT_AUTH_AUDIENCE``
-    Audience of the JWT, as a single string. Defaults to the provider's issuer;
+    Audience of the JWT, as a single string. Defaults to the provider's issuer, which must be a valid HTTPS URL;
     some providers expect the URL of their token endpoint instead.
 
 ``SOCIAL_AUTH_OIDC_TOKEN_ENDPOINT_AUTH_SIGNING_ALG``
