@@ -49,6 +49,7 @@ Social backends
 
    amazon
    angel
+   anyoauth
    apple
    arcgis
    auth0
