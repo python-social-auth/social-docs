@@ -37,9 +37,11 @@ to ``AUTHENTICATION_BACKENDS`` and configure your project credentials::
     SOCIAL_AUTH_ANYOAUTH_SECRET = '<client_secret>'
 
 The backend uses the AnyOAuth API at ``https://api.anyoauth.com`` by default.
-For local development or a custom deployment, set
-``SOCIAL_AUTH_ANYOAUTH_BASE_URL`` to an ``http`` or ``https`` origin without a
-query string or fragment. Trailing slashes are normalized::
+For a custom deployment, set ``SOCIAL_AUTH_ANYOAUTH_BASE_URL`` to an ``https``
+origin without a query string or fragment. This URL carries the OAuth client
+secret and bearer tokens, so plain ``http`` is accepted only for explicit local
+development on ``localhost``, ``127.0.0.1`` or ``::1``. Trailing slashes are
+normalized::
 
     SOCIAL_AUTH_ANYOAUTH_BASE_URL = 'https://auth.example.com'
 
