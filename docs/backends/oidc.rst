@@ -31,6 +31,105 @@ The remaining configuration will be auto-detected, by fetching::
 This class can be used standalone, but is also the base class for some other
 backends.
 
+Client authentication
+---------------------
+
+``SOCIAL_AUTH_OIDC_TOKEN_ENDPOINT_AUTH_METHOD`` selects how the backend
+authenticates to the provider's token endpoint, for logins and token refreshes:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Method
+     - What is sent
+   * - ``client_secret_basic``
+     - The client secret, with HTTP Basic authentication
+   * - ``client_secret_post``
+     - The client secret, in the request body
+   * - ``client_secret_jwt``
+     - A JWT protected by an HMAC made with the client secret
+   * - ``private_key_jwt``
+     - A JWT signed with a private key
+   * - ``none``
+     - Only the client ID, for public clients that cannot keep a secret
+
+When the setting is empty, the login uses ``client_secret_basic`` if the
+provider advertises it or advertises no methods, and ``client_secret_post``
+otherwise. The remaining methods are never selected automatically. Token
+refreshes send the secret in the request body with both ``client_secret_basic``
+and ``client_secret_post``.
+
+Any other value raises ``AuthConfigurationError``. Earlier releases accepted
+unknown values and sent the client secret in the request body, so check the
+spelling of this setting before upgrading.
+
+For other backends inheriting from this class, replace ``OIDC`` with the
+backend's settings prefix.
+
+Private key
+^^^^^^^^^^^
+
+Generate a key pair, register the public key with the provider, and configure
+the private key::
+
+    SOCIAL_AUTH_OIDC_TOKEN_ENDPOINT_AUTH_METHOD = 'private_key_jwt'
+    SOCIAL_AUTH_OIDC_TOKEN_ENDPOINT_AUTH_PRIVATE_KEY = '<private key in PEM format>'
+
+The private key is never sent to the provider. Load it from a secret store or
+the environment instead of committing it. Password-protected keys are not
+supported.
+
+Client secret as a JWT
+^^^^^^^^^^^^^^^^^^^^^^
+
+``client_secret_jwt`` uses ``SOCIAL_AUTH_OIDC_SECRET`` without sending it::
+
+    SOCIAL_AUTH_OIDC_TOKEN_ENDPOINT_AUTH_METHOD = 'client_secret_jwt'
+
+Use a secret of at least 32 bytes with the default ``HS256`` algorithm.
+
+Optional JWT settings
+^^^^^^^^^^^^^^^^^^^^^
+
+These settings apply to ``private_key_jwt`` and ``client_secret_jwt``. Change
+them only when the provider requires it.
+
+``SOCIAL_AUTH_OIDC_TOKEN_ENDPOINT_AUTH_KEY_ID``
+    Identifies the key, so the provider can choose between several registered
+    keys. Not sent by default.
+
+``SOCIAL_AUTH_OIDC_TOKEN_ENDPOINT_AUTH_AUDIENCE``
+    Audience of the JWT, as a single string. Defaults to the provider's issuer, which must be a valid HTTPS URL;
+    some providers expect the URL of their token endpoint instead.
+
+``SOCIAL_AUTH_OIDC_TOKEN_ENDPOINT_AUTH_SIGNING_ALG``
+    Defaults to ``RS256`` for ``private_key_jwt`` and ``HS256`` for
+    ``client_secret_jwt``. It must match the type of key: for example, ``ES256``
+    requires an elliptic curve key.
+
+``SOCIAL_AUTH_OIDC_CLIENT_ASSERTION_LIFETIME``
+    Seconds before the JWT expires, as a positive integer. Defaults to ``300``.
+
+A missing or unusable key raises ``AuthConfigurationError`` naming the setting
+to fix.
+
+Public clients
+^^^^^^^^^^^^^^
+
+A public client identifies itself without proving its identity, so this method
+requires PKCE to protect the authorization code::
+
+    SOCIAL_AUTH_OIDC_TOKEN_ENDPOINT_AUTH_METHOD = 'none'
+    SOCIAL_AUTH_OIDC_USE_PKCE = True
+
+Use the string ``'none'``; Python's ``None`` leaves the method unset.
+
+The backend raises ``AuthConfigurationError`` when PKCE is disabled, or when a
+client secret or private key is configured. If other backends share a global
+``SOCIAL_AUTH_SECRET``, override it for this one::
+
+    SOCIAL_AUTH_OIDC_SECRET = None
+
 Nonce lifetime
 --------------
 
